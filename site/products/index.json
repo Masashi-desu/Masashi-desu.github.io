@@ -27,6 +27,33 @@
     ]
   },
   {
+    "dir": "",
+    "title": "OpenCBT FE",
+    "title_ja": "OpenCBT FE",
+    "title_en": "OpenCBT FE",
+    "desc": "Practice for Japan’s Fundamental Information Technology Engineer Examination with past questions and interactive explanations.",
+    "desc_ja": "基本情報技術者試験の公開問題をCBT形式で解き、図解で復習できる非公式の学習アプリ。",
+    "desc_en": "Practice for Japan’s Fundamental Information Technology Engineer Examination with past questions and interactive explanations.",
+    "image": "OpenCBT-FE/icon.png",
+    "header": "OpenCBT-FE/catalog-light.webp",
+    "catalog_media": {
+      "light": {
+        "video": "OpenCBT-FE/catalog-light.mp4",
+        "poster": "OpenCBT-FE/catalog-light.webp"
+      },
+      "dark": {
+        "video": "OpenCBT-FE/catalog-dark.mp4",
+        "poster": "OpenCBT-FE/catalog-dark.webp"
+      }
+    },
+    "date": "2026-10-07",
+    "url": "https://masashi-desu.github.io/OpenCBT-FE-KihonJoho/#/menu",
+    "categories": [
+      "WebApp",
+      "Education"
+    ]
+  },
+  {
     "dir": "Bartical/",
     "title": "Bartical",
     "title_ja": "Bartical",

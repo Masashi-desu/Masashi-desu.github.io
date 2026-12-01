@@ -3,6 +3,7 @@
   const PRODUCT_NAV_PAGE_SIZE = 5;
   const PRODUCT_SEGMENT_DESIGNS = {
     IconYard: { className: 'catalog-product-section--right' },
+    'OpenCBT FE': { className: 'catalog-product-section--left' },
     Bartical: { className: 'catalog-product-section--center' },
     KeycapMaker: { className: 'catalog-product-section--right' },
     RetreatScreen: { className: 'catalog-product-section--left' },

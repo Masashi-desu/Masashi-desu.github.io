@@ -189,7 +189,7 @@ class HomePage extends SitePage {
           videoHeight: barticalVideo.videoHeight,
           objectPosition: barticalVideoStyle.objectPosition
         } : null,
-        themedMedia: { IconYard: cardMedia('IconYard'), KeycapMaker: cardMedia('KeycapMaker') },
+        themedMedia: { IconYard: cardMedia('IconYard'), KeycapMaker: cardMedia('KeycapMaker'), 'OpenCBT-FE': cardMedia('OpenCBT-FE-KihonJoho') },
         productVideoSources,
         reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
       };

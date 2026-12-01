@@ -38,7 +38,7 @@ export async function recordProductDemo(productName, posterShot, recordDemo) {
   const catalog = JSON.parse(await readFile(join(productsDir, 'index.json'), 'utf8'));
   const product = catalog.find(({ title }) => title === productName);
   const url = process.argv[2] || product.url;
-  const tempDir = join(root, '.temp', productName.toLowerCase() + '-recording');
+  const tempDir = join(root, '.temp', productName.toLowerCase().replaceAll(' ', '-') + '-recording');
   await mkdir(tempDir, { recursive: true });
   const take = await mkdtemp(join(tempDir, 'take-'));
   for (const tool of ['ffmpeg', 'ffprobe']) execFileSync(tool, ['-version'], { stdio: 'ignore' });
