@@ -1,10 +1,11 @@
 /**
  * テスト概要:
  *  - 目的: CIから分離したmacOS固有のH.264デコードとLiquidGL動画テクスチャ更新を、ローカルのリリース前ゲートで検証する。
- *  - 期待値: ChromiumとmacOS WebKitの両方で製品一覧の3本のMP4がデコード・再生され、LiquidGLが各video要素をtextureへ登録して実時間frameを更新する。Bartical詳細ではダーク／ライト両MP4がデコードされ、MP4内へ焼き込んだ1.4秒のクロスフェード境界を単一videoのネイティブループで途切れず再生する。
- *  - 検証方法: macOS上のPlaywright Chromium／WebKitからローカル静的サーバーを開く。videoのcodec対応、readyState、currentTime、LiquidGLのtexture・video frame stateを条件待ちで取得し、固定sleepに依存せず進行を確認する。
+ *  - 期待値: ChromiumとmacOS WebKitの両方で製品一覧の4本のMP4がデコード・再生され、LiquidGLが各video要素をtextureへ登録して実時間frameを更新する。Bartical詳細ではダーク／ライト両MP4がデコードされ、MP4内へ焼き込んだ1.4秒のクロスフェード境界を単一videoのネイティブループで途切れず再生する。
+ *  - 検証方法: macOS上のPlaywright Chromium／WebKitからローカル静的サーバーを開く。videoのcodec対応、readyState、currentTime、LiquidGLのtexture・video frame stateを条件待ちで取得する。KeycapMakerではOSとサイトのテーマ変更後の再生、動きを減らす設定でのposter表示と解除後の再生を確認する。
  */
 const { startServer } = require('./support/static-server');
+const { CatalogPage } = require('./pages/catalog-page');
 const { chromium, webkit } = require('playwright');
 
 const BROWSERS = [
@@ -45,7 +46,7 @@ async function verifyCatalog(page, baseUrl, browserName) {
   await page.waitForFunction((h264Mime) => {
     const videos = Array.from(document.querySelectorAll('.catalog-product-section__video'));
     const renderer = window.__liquidGLRenderer__;
-    return videos.length === 3
+    return videos.length === 4
       && videos.every((video) => (
         video.canPlayType(h264Mime) !== ''
         && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
@@ -55,7 +56,7 @@ async function verifyCatalog(page, baseUrl, browserName) {
       && renderer?.texture
       && renderer.gl
       && !renderer.gl.isContextLost()
-      && renderer._videoNodes?.length === 3
+      && renderer._videoNodes?.length === 4
       && videos.every((video) => (
         renderer._videoNodes.includes(video)
         && Number.isFinite(renderer._videoFrameState?.get(video)?.time)
@@ -107,6 +108,26 @@ async function verifyCatalog(page, baseUrl, browserName) {
     };
   });
   assert(state.hasTexture && state.contextLost === false, `[${browserName}] Catalog LiquidGL texture was unavailable`, state);
+
+  const catalog = new CatalogPage(page);
+  await catalog.showProduct('catalog-product-keycapmaker');
+  const video = await catalog.keycapVideo.elementHandle();
+  const waitForTheme = (theme, reduced = false) => page.waitForFunction(({ video, theme, reduced }) => {
+    const base = `KeycapMaker/catalog-${theme}`;
+    if (video.getAttribute('poster') !== base + '.webp') return false;
+    if (reduced) return video.paused && !video.autoplay && !video.hasAttribute('src');
+    return video.currentSrc.endsWith(base + '.mp4') && video.readyState >= 2 && video.currentTime > 0.1;
+  }, { video, theme, reduced });
+
+  await waitForTheme('dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await waitForTheme('light');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await waitForTheme('light', true);
+  await catalog.footer.selectTheme('dark');
+  await waitForTheme('dark', true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await waitForTheme('dark');
 }
 
 async function verifyBarticalThemeVideo(page, baseUrl, browserName, theme, expectedSource) {

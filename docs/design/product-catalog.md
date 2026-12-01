@@ -18,12 +18,35 @@
 
 - `site/products/index.json`（公開URLは `/products/index.json`）に `video` がある製品は、ホームの製品カードと同じ動画を一覧sectionの背景にも使用する。
 - `header` は動画のposterとして使用し、動画はミュート・ループ・インラインで自動再生する。
-- 一覧でアニメーションを使うBartical、TypeFetch、WinKinesisはH.264 MP4を動画経路へ統一する。元GIFは各製品の既存用途とposterに残し、LiquidGL内ではvideo frameをリアルタイム合成する。
+- 一覧の背景動画にはH.264 MP4を使用し、LiquidGL内でも再生中のフレームを合成する。
+- KeycapMakerの一覧背景と[ホームの製品カード](./home-products.md#カード映像)は、サイトの適用テーマに対応する `catalog_media.light` または `catalog_media.dark` の動画とposterを使う。システム設定の変化とフッターでのテーマ変更を再読み込みなしで反映する。動きを減らす設定では対応するposterだけを読み込む。デスクトップでは編集パネルと3Dモデルを一緒に見せ、幅700px以下では3Dモデルを中心に切り抜く。
 - `prefers-reduced-motion: reduce` では自動再生を停止し、posterを表示する。実行中の設定変更にも追従する。
 - Barticalは `site/products/Bartical/BarticalCardDemo.mp4` と `site/products/Bartical/screenshot.png` をホームカードと一覧で共有する。
 - 製品一覧のBartical背景動画はレスポンシブ時も上端を基準に切り抜き、拡大時を含めて映像上端のメニューバーが表示範囲から押し出されないようにする。
 - Barticalの一覧アイコンは、正式256pxアプリアイコンから透明な光学余白だけを除いた `BarticalCatalogIcon.png` を使う。表示領域内に余白を作らず、追加の角丸やボックスシャドウも重ねない。
 - Aboutとホームカードでは、macOS上の実アプリ表示を再現するため、光学余白を維持した `BarticalAppIcon.png` を引き続き使う。
+
+### KeycapMakerの再収録
+
+依存パッケージを `npm ci` で入れ、`npx playwright install chromium` を実行する。H.264（libx264）とWebP（libwebp）に対応した `ffmpeg` と、同梱の `ffprobe` をPATHに用意する。
+
+```sh
+npm run record:keycapmaker
+```
+
+既定の収録元は製品データの公式URL。ローカルで開発中のKeycapMakerを収録するには、起動中のアプリのURLを `npm run record:keycapmaker -- <URL>` で渡す。スクリプトは日本語の編集画面をテーマごとの独立したブラウザで開き、3Dモデルの描画完了を待って収録を始める。
+
+収録は新規プロジェクトから始め、次の順で編集する。
+
+1. 標準の白い1uシェルに入った「A」とオレンジのホーミングバーを映す。長さ4 mm・幅1.58 mmのバーを、長さだけ縮めて円形にする。元の4 mmに戻してからベースを切り替える。
+2. タイプライター型を選び、標準の円形リムと配色を見せる。角丸半径を4 mmに調整し、リムを藍色に変更する。
+3. カスタムシェルの上面中央を4.5 mmに下げる。同じ視点で「上面のすぼまり」を0.75から0.93へ上げ、側面を立てて上面を広くする。横幅は1.5uにする。
+4. トップハットを追加してシェルと色を分け、高さ0.9 mm、上面21.6 × 12.6 mm、上面の角丸半径2.4 mmに整える。印字は「Shift」、ホーミングは長さ6.4 mm・幅0.75 mmの細いバーに仕上げる。
+5. 配置タブに [Surround1x0-AKDK](https://github.com/Masashi-desu/Surround1x0-AKDK) のURLを入力し、`config/info.json` の45キーを表示する。1.5uの位置を選び、編集中のキーを割り当てる。再収録にはKeycapMakerと公開GitHubリポジトリへの接続が必要になる。
+
+完成時のシェルは藍色 `#405873`、トップハットは淡い青灰色 `#C8D7E8`、印字は濃紺 `#1F3046`。青系の色相を揃え、面と文字を明度差で区別する。ホーミングだけに補色に近いアンバー `#9A622C` を使う。色は収録スクリプト先頭の `palette` にまとめている。
+
+編集内容と各カットの秒数は [収録スクリプトのrecordDemo](../../tools/record-keycapmaker.mjs) で調整する。形・色・印字の値を変える操作はすべて収録する。GitHubの応答待ちはカット間に置き、両テーマの切り替わりを同じフレームに揃える。両方の収録が成功すると1440×900・25fpsの無音MP4と、ホーミング編集後の完成したShiftキーを写したWebPを `site/products/KeycapMaker/catalog-{light,dark}.{mp4,webp}` へ保存する。カット別の元映像は `.temp/keycapmaker-recording/take-*/` に残る。
 
 ## LiquidGL
 
@@ -36,4 +59,4 @@
 
 - `npm run test:liquidgl-return-position`: X内蔵ブラウザなどの `WKWebView` で履歴復帰後も古い `visualViewport` offsetへ引きずられず、LiquidGLの描画矩形が固定ナビのDOM矩形と一致することを検証する。
 - `npm run test:liquidgl-segment-mobile`: iOS Mobile Safari相当のWebKitで、内蔵NaughtyDOM rasteriserの画像読込がsnapshot中に滞留する条件とWebGL context破棄を再現し、CSS fallbackからLiquidGL描画へ復帰することを検証する。
-- `npm run test:native-media`: macOS Chromium／WebKitで実MP4をデコードし、一覧の3動画がLiquidGL textureへ登録されて実時間frameを更新することと、Barticalのテーマ別動画が再生されることを検証する。Linux WebKitのcodecや仮想GPUでは代替しない。
+- `npm run test:native-media`: macOS Chromium／WebKitで実MP4をデコードし、一覧の4動画がLiquidGL textureへ登録されて実時間frameを更新すること、KeycapMakerのテーマ別動画と静止画の切り替え、Barticalのテーマ別再生を検証する。Linux WebKitのcodecや仮想GPUでは代替しない。

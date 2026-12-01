@@ -11,6 +11,7 @@ class CatalogPage extends SitePage {
     this.nextButton = page.locator('#catalog-pagination-next');
     this.previousButton = page.locator('#catalog-pagination-prev');
     this.categoryFilter = page.locator('#category-filter');
+    this.keycapVideo = page.locator('#catalog-product-keycapmaker video');
   }
 
   productLink(product, source = '') {

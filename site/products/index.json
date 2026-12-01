@@ -28,6 +28,16 @@
     "desc_en": "Customize and download 3D-printable keycap models.",
     "image": "KeycapMaker/icon.png",
     "header": "KeycapMaker/screenshot.png",
+    "catalog_media": {
+      "light": {
+        "video": "KeycapMaker/catalog-light.mp4",
+        "poster": "KeycapMaker/catalog-light.webp"
+      },
+      "dark": {
+        "video": "KeycapMaker/catalog-dark.mp4",
+        "poster": "KeycapMaker/catalog-dark.webp"
+      }
+    },
     "date": "2026-04-25",
     "url": "https://masashi-desu.github.io/KeycapMaker/",
     "categories": [

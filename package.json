@@ -12,6 +12,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "build:meta": "node tools/apply-meta-template.js",
     "build:social": "node tools/generate-social-image.js",
+    "record:keycapmaker": "node tools/record-keycapmaker.mjs",
     "build:bartical-icons": "rolldown -c tools/rolldown.bartical-lucide.config.mjs --minify",
     "test": "npm run test:release-local",
     "test:ci": "npm run test:non-browser && npm run test:ci:browser",

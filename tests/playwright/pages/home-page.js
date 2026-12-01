@@ -16,6 +16,13 @@ class HomePage extends SitePage {
   }
 
   async showProducts() { await this.productsTab.click(); }
+  async waitForProductEntrance() {
+    await this.page.waitForFunction(() => {
+      const section = document.querySelector('#products-section.is-visible');
+      return section && Math.abs(section.getBoundingClientRect().top) <= 2
+        && [...section.querySelectorAll('[data-home-animate]')].every((el) => getComputedStyle(el).opacity === '1');
+    });
+  }
   async showFooter() { await this.footerTab.click(); }
   async openCatalog() { await this.catalogLink.click(); }
   async openProduct(product, source = '') { await this.productLink(product, source).click(); }
@@ -125,7 +132,7 @@ class HomePage extends SitePage {
       const barticalIconStyle = barticalIcon ? getComputedStyle(barticalIcon) : null;
       const productVideoSources = Array.from(new Set(
         Array.from(document.querySelectorAll('.home-product-card__media-video'))
-          .map((video) => video.getAttribute('src'))
+          .map((video) => video.getAttribute('src')).filter(Boolean)
       )).sort();
 
       return {
@@ -170,6 +177,17 @@ class HomePage extends SitePage {
           videoHeight: barticalVideo.videoHeight,
           objectPosition: barticalVideoStyle.objectPosition
         } : null,
+        keycapMedia: Array.from(document.querySelectorAll('.home-product-card[href*="/KeycapMaker/"]'), (card) => {
+          const video = card.querySelector('video');
+          return video ? {
+            src: video.getAttribute('src'),
+            poster: video.getAttribute('poster'),
+            autoplay: video.autoplay,
+            muted: video.muted,
+            loop: video.loop,
+            playsInline: video.playsInline
+          } : null;
+        }),
         productVideoSources,
         reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
       };

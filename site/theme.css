@@ -1947,6 +1947,13 @@ body.page-product--surround .site-footer__icon {
   transform-origin: center top;
 }
 
+@media (max-width: 700px) {
+  #catalog-product-keycapmaker .catalog-product-section__video {
+    /* 縦長画面の中心を、収録中のキーキャップと配列の位置に合わせる。 */
+    object-position: 64% center;
+  }
+}
+
 .catalog-product-section__scrim {
   z-index: 1;
   background:

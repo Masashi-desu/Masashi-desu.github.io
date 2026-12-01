@@ -49,7 +49,8 @@ Surround1x0-AKDKの技術的仕様で、リンク先を示すために公式サ�
 
 | 名称 | バージョン | 用途 | ライセンス |
 | --- | --- | --- | --- |
-| [Playwright](https://playwright.dev/) | 1.59.1 | Chromium、WebKitを使うブラウザテストとソーシャル画像生成 | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| [Playwright](https://playwright.dev/) | 1.59.1 | ブラウザテスト、ソーシャル画像生成、KeycapMaker操作の収録 | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| [FFmpeg](https://ffmpeg.org/) | 8.0（収録時） | ローカルでの背景MP4・WebP作成 | 収録に使用したビルドは [GPL-3.0-or-later](https://spdx.org/licenses/GPL-3.0-or-later.html) |
 | [Rolldown](https://rolldown.rs/) | 1.1.5 | Bartical用Lucide subsetと共通スクロールのbrowser bundle生成。Viteの間接依存としても利用 | [MIT](https://spdx.org/licenses/MIT.html) |
 | [TypeScript](https://www.typescriptlang.org/) | 5.9.3 | 配布予定の共通スクロールAPIの型定義・利用例の検証 | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Vite](https://vite.dev/) | 8.1.4 | 開発サーバーと本番ビルド | [MIT](https://spdx.org/licenses/MIT.html) |

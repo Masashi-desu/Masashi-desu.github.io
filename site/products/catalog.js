@@ -30,6 +30,7 @@
   const footerNavLink = document.querySelector('.catalog-section-nav__footer-link');
   const footerTarget = footerNavLink ? document.getElementById(footerNavLink.dataset.footerTarget) : null;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const productVideos = window.MDWProductVideos.forContainer(grid, 'catalog-product-section__video');
   const controls = {
     wrapper: document.getElementById('product-controls'),
     category: document.getElementById('category-filter'),
@@ -263,17 +264,6 @@
     return `${baseWithSearch}${separator}from=${encodeURIComponent(source)}${hash ? `#${hash}` : ''}`;
   }
 
-  function buildAssetPath(item, assetPath) {
-    const value = typeof assetPath === 'string' ? assetPath.trim() : '';
-    if (!value) {
-      return '';
-    }
-    if (/^(?:https?:)?\/\//u.test(value) || value.startsWith('/')) {
-      return value;
-    }
-    return `${item.dir || ''}${value}`;
-  }
-
   function getProductTitle(item, lang) {
     return lang === 'en' ? (item.title_en || item.title) : (item.title_ja || item.title);
   }
@@ -442,23 +432,6 @@
       sectionNav.dataset.glassTone = productContext ? 'dark' : 'surface';
     }
     updatePaginationStatus(currentLocale);
-  }
-
-  function syncProductSectionVideos() {
-    if (!grid) {
-      return;
-    }
-    grid.querySelectorAll('.catalog-product-section__video').forEach((video) => {
-      video.autoplay = !reduceMotion.matches;
-      if (reduceMotion.matches) {
-        video.pause();
-        return;
-      }
-      const playback = video.play();
-      if (playback && typeof playback.catch === 'function') {
-        playback.catch(() => {});
-      }
-    });
   }
 
   function scrollToCatalogSection(section) {
@@ -695,9 +668,8 @@
       const linkInfo = buildProductHref(item);
       const titleText = getProductTitle(item, lang);
       const descText = getProductDescription(item, lang);
-      const headerPath = buildAssetPath(item, item.header);
-      const videoPath = buildAssetPath(item, item.video);
-      const iconPath = buildAssetPath(item, item.catalog_image || item.image);
+      const headerPath = window.MDWProductVideos.assetPath(item, item.header);
+      const iconPath = window.MDWProductVideos.assetPath(item, item.catalog_image || item.image);
       const section = document.createElement('section');
       section.id = getProductSectionId(item, productIndex);
       section.className = `catalog-section catalog-product-section ${design.className || ''}`.trim();
@@ -710,22 +682,8 @@
       const media = document.createElement('div');
       media.className = 'catalog-product-section__media';
       media.setAttribute('aria-hidden', 'true');
-      if (videoPath) {
-        const video = document.createElement('video');
-        video.src = videoPath;
-        if (headerPath) {
-          video.poster = headerPath;
-        }
-        video.className = 'catalog-product-section__video';
-        video.muted = true;
-        video.loop = true;
-        video.autoplay = !reduceMotion.matches;
-        video.playsInline = true;
-        video.preload = 'metadata';
-        video.tabIndex = -1;
-        video.setAttribute('aria-hidden', 'true');
-        video.setAttribute('disablepictureinpicture', '');
-        video.setAttribute('disableremoteplayback', '');
+      const video = productVideos.create(item);
+      if (video) {
         media.appendChild(video);
       } else if (headerPath || iconPath) {
         const image = document.createElement('img');
@@ -802,7 +760,7 @@
 
     updateResultCount(lang, pageEntries.length);
     updatePaginationStatus(lang);
-    syncProductSectionVideos();
+    productVideos.syncPlayback();
 
     if (window.mdwTheme && typeof window.mdwTheme.focusPressables === 'function') {
       window.mdwTheme.focusPressables(grid);
@@ -893,11 +851,6 @@
 
   setupSectionViewportSizing();
   setupSectionNavigation();
-  if (typeof reduceMotion.addEventListener === 'function') {
-    reduceMotion.addEventListener('change', syncProductSectionVideos);
-  } else if (typeof reduceMotion.addListener === 'function') {
-    reduceMotion.addListener(syncProductSectionVideos);
-  }
   setupControls();
   applyLanguage(currentLocale);
   setupLanguageSelector();
