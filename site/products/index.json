@@ -1,5 +1,32 @@
 [
   {
+    "dir": "",
+    "title": "IconYard",
+    "title_ja": "IconYard",
+    "title_en": "IconYard",
+    "desc": "Connect points on a grid to draw icons and export them as SVGs.",
+    "desc_ja": "格子上の点を結んでアイコンを描き、SVGとして書き出せます。",
+    "desc_en": "Connect points on a grid to draw icons and export them as SVGs.",
+    "image": "IconYard/icon.svg",
+    "header": "IconYard/catalog-light.webp",
+    "catalog_media": {
+      "light": {
+        "video": "IconYard/catalog-light.mp4",
+        "poster": "IconYard/catalog-light.webp"
+      },
+      "dark": {
+        "video": "IconYard/catalog-dark.mp4",
+        "poster": "IconYard/catalog-dark.webp"
+      }
+    },
+    "date": "2026-11-14",
+    "url": "https://masashi-desu.github.io/IconYard/",
+    "categories": [
+      "WebApp",
+      "Design"
+    ]
+  },
+  {
     "dir": "Bartical/",
     "title": "Bartical",
     "title_ja": "Bartical",

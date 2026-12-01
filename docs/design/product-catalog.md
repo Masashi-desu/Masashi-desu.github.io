@@ -19,12 +19,23 @@
 - `site/products/index.json`（公開URLは `/products/index.json`）に `video` がある製品は、ホームの製品カードと同じ動画を一覧sectionの背景にも使用する。
 - `header` は動画のposterとして使用し、動画はミュート・ループ・インラインで自動再生する。
 - 一覧の背景動画にはH.264 MP4を使用し、LiquidGL内でも再生中のフレームを合成する。
-- KeycapMakerの一覧背景と[ホームの製品カード](./home-products.md#カード映像)は、サイトの適用テーマに対応する `catalog_media.light` または `catalog_media.dark` の動画とposterを使う。システム設定の変化とフッターでのテーマ変更を再読み込みなしで反映する。動きを減らす設定では対応するposterだけを読み込む。デスクトップでは編集パネルと3Dモデルを一緒に見せ、幅700px以下では3Dモデルを中心に切り抜く。
+- IconYardとKeycapMakerの一覧背景と[ホームの製品カード](./home-products.md#カード映像)は、サイトの適用テーマに対応する `catalog_media.light` または `catalog_media.dark` の動画とposterを使う。システム設定の変化とフッターでのテーマ変更を再読み込みなしで反映する。動きを減らす設定では対応するposterだけを読み込む。KeycapMakerはデスクトップで編集パネルと3Dモデルを一緒に見せ、幅700px以下では3Dモデルを中心に切り抜く。
 - `prefers-reduced-motion: reduce` では自動再生を停止し、posterを表示する。実行中の設定変更にも追従する。
+- テーマ別動画の再生中に「動きを減らす」が有効になった場合はMP4の参照を外す。WebKitでも静止画が残るよう、一覧とホームカードで同じposterを動画要素の背景にも表示する。
 - Barticalは `site/products/Bartical/BarticalCardDemo.mp4` と `site/products/Bartical/screenshot.png` をホームカードと一覧で共有する。
 - 製品一覧のBartical背景動画はレスポンシブ時も上端を基準に切り抜き、拡大時を含めて映像上端のメニューバーが表示範囲から押し出されないようにする。
 - Barticalの一覧アイコンは、正式256pxアプリアイコンから透明な光学余白だけを除いた `BarticalCatalogIcon.png` を使う。表示領域内に余白を作らず、追加の角丸やボックスシャドウも重ねない。
 - Aboutとホームカードでは、macOS上の実アプリ表示を再現するため、光学余白を維持した `BarticalAppIcon.png` を引き続き使う。
+
+### IconYardの再収録
+
+KeycapMakerと同じPlaywright Chromium、ffmpeg、ffprobeを使う。次のコマンドは、製品データの公式URLをテーマごとに独立した日本語のブラウザで開く。ローカル版を収録する場合は `npm run record:iconyard -- <URL>` で差し替える。
+
+```sh
+npm run record:iconyard
+```
+
+[IconYardの収録スクリプト](../../tools/record-iconyard.mjs)は「Paper Plane」を追加して輪郭と折り目を格子上に描き、片面をバケツで塗る。SVGのダウンロードを確認し、ライブラリのブランドマークに戻る。[共通の収録・エンコード処理](../../tools/record-product-demo.mjs)が両テーマのカットを揃え、1440×900・25fpsの無音H.264映像と完成図のWebPを `site/products/IconYard/catalog-{light,dark}.{mp4,webp}` に出力する。カットごとの元映像は `.temp/iconyard-recording/take-*/` に保存する。
 
 ### KeycapMakerの再収録
 
@@ -59,4 +70,4 @@ npm run record:keycapmaker
 
 - `npm run test:liquidgl-return-position`: X内蔵ブラウザなどの `WKWebView` で履歴復帰後も古い `visualViewport` offsetへ引きずられず、LiquidGLの描画矩形が固定ナビのDOM矩形と一致することを検証する。
 - `npm run test:liquidgl-segment-mobile`: iOS Mobile Safari相当のWebKitで、内蔵NaughtyDOM rasteriserの画像読込がsnapshot中に滞留する条件とWebGL context破棄を再現し、CSS fallbackからLiquidGL描画へ復帰することを検証する。
-- `npm run test:native-media`: macOS Chromium／WebKitで実MP4をデコードし、一覧の4動画がLiquidGL textureへ登録されて実時間frameを更新すること、KeycapMakerのテーマ別動画と静止画の切り替え、Barticalのテーマ別再生を検証する。Linux WebKitのcodecや仮想GPUでは代替しない。
+- `npm run test:native-media`: macOS Chromium／WebKitで実MP4をデコードし、一覧の両ページにまたがる5本の動画がLiquidGL textureへ登録されて実時間frameを更新すること、IconYardとKeycapMakerのテーマ別動画と静止画の切り替え、Barticalのテーマ別再生を検証する。Linux WebKitのcodecや仮想GPUでは代替しない。

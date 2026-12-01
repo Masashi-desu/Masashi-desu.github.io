@@ -10,7 +10,7 @@
  *    BarticalカードはIcon Composerから書き出した256pxの正式アプリアイコンをCSS filterなしで表示し、
  *    画像内の222pxの不透明領域が余白のない他アプリアイコンと同じ表示寸法になるよう光学補正する。
  *    Bartical、TypeFetch、WinKinesisは圧縮済みMP4をミュート・インライン・自動ループで再生して、既存の画像をposterとして使う。
- *    Barticalの映像はすべてのviewportで上端を基準に切り抜く。KeycapMakerは複製も含めてテーマ別のMP4とposterを使い、動きを減らす設定ではposterだけを使う。
+ *    Barticalの映像はすべてのviewportで上端を基準に切り抜く。IconYardとKeycapMakerは複製も含めてテーマ別のMP4とposterを使い、動きを減らす設定ではposterだけを使う。
  *  - 検証方法: ローカル静的サーバーでトップページを配信し、Playwright の Chromium context で
  *    複数 viewport に切り替えながら Product セクションへ移動し、DOMRect、scrollWidth、Barticalアイコンの実体とcomputed styleを取得する。
  */
@@ -151,17 +151,20 @@ async function assertProductsFitAtViewport(browser, serverPort, viewport) {
     ) {
       throw new Error(`Bartical card did not use the compressed loop video (${viewport.name}): ${JSON.stringify(state.barticalVideo)}`);
     }
-    const keycapSource = `products/KeycapMaker/catalog-${theme}`;
-    if (!state.keycapMedia.length || !state.keycapMedia.every((video) => video
-      && video.src === (state.reduceMotion ? null : keycapSource + '.mp4')
-      && video.poster === keycapSource + '.webp'
-      && video.autoplay === !state.reduceMotion
-      && video.muted && video.loop && video.playsInline)) {
-      throw new Error(`Unexpected KeycapMaker card media (${viewport.name}): ${JSON.stringify(state.keycapMedia)}`);
+    for (const [product, media] of Object.entries(state.themedMedia)) {
+      const source = `products/${product}/catalog-${theme}`;
+      if (!media.length || !media.every((video) => video
+        && video.src === (state.reduceMotion ? null : source + '.mp4')
+        && video.poster === source + '.webp'
+        && video.posterBackground === state.reduceMotion
+        && video.autoplay === !state.reduceMotion
+        && video.muted && video.loop && video.playsInline)) {
+        throw new Error(`Unexpected ${product} card media (${viewport.name}): ${JSON.stringify(media)}`);
+      }
     }
     const expectedVideoSources = [
       'products/Bartical/BarticalCardDemo.mp4',
-      ...(state.reduceMotion ? [] : [keycapSource + '.mp4']),
+      ...(state.reduceMotion ? [] : [`products/IconYard/catalog-${theme}.mp4`, `products/KeycapMaker/catalog-${theme}.mp4`]),
       'products/TypeFetch/TypeFetchCatalog.mp4',
       'products/WinKinesis/winkinesis.mp4'
     ];

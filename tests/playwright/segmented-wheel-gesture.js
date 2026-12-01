@@ -17,7 +17,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const BROWSER = process.env.SEGMENTED_BROWSER || 'chromium';
 const cases = [
   { url: '/', managed: 'home-scroll-managed', first: 'catch-section', next: 'products-section', nav: '.home-section-nav__button' },
-  { url: '/products/', managed: 'catalog-scroll-managed', first: 'catalog-search-section', next: 'catalog-product-bartical', nav: '.catalog-section-nav__icon-button, .catalog-section-nav__number' },
+  { url: '/products/', managed: 'catalog-scroll-managed', first: 'catalog-search-section', next: 'catalog-product-iconyard', nav: '.catalog-section-nav__icon-button, .catalog-section-nav__number' },
   { url: '/products/Surround1x0-AKDK/', managed: 'surround-scroll-managed', first: 'surround-01', next: 'surround-02', nav: '.surround-section-nav__button' }
 ];
 
@@ -414,20 +414,23 @@ async function main() {
     const profiles = [{ name: 'desktop', viewport: { width: 1440, height: 1000 } }];
     if (BROWSER === 'webkit') profiles.push({ ...devices['iPad Pro 11'], name: 'ipad' });
     for (const { name, ...settings } of profiles) {
-      const context = await browser.newContext({ ...settings, colorScheme: 'dark', reducedMotion: 'no-preference' });
-      try {
-        await context.clock.install();
-        await context.route('**/*', async (route) => {
-          if (new URL(route.request().url()).origin === new URL(baseURL).origin) return route.continue();
-          // Keep the external reset's sizing contract while isolating CDN/fonts.
-          if (route.request().resourceType() === 'stylesheet') {
-            return route.fulfill({ status: 200, contentType: 'text/css', body: '*,*::before,*::after{box-sizing:border-box}body{margin:0;}' });
-          }
-          return route.fulfill({ status: 204, body: '' });
-        });
-        for (const spec of cases) await verifyPage(context, spec, baseURL, name);
-      } finally {
-        await context.close();
+      // ページごとに仮想時計とスクロールの復元状態を初期化する。
+      for (const spec of cases) {
+        const context = await browser.newContext({ ...settings, colorScheme: 'dark', reducedMotion: 'no-preference' });
+        try {
+          await context.clock.install();
+          await context.route('**/*', async (route) => {
+            if (new URL(route.request().url()).origin === new URL(baseURL).origin) return route.continue();
+            // Keep the external reset's sizing contract while isolating CDN/fonts.
+            if (route.request().resourceType() === 'stylesheet') {
+              return route.fulfill({ status: 200, contentType: 'text/css', body: '*,*::before,*::after{box-sizing:border-box}body{margin:0;}' });
+            }
+            return route.fulfill({ status: 204, body: '' });
+          });
+          await verifyPage(context, spec, baseURL, name);
+        } finally {
+          await context.close();
+        }
       }
     }
   } finally {

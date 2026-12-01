@@ -16,7 +16,10 @@
       const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
       const media = item.catalog_media[theme];
       const poster = assetPath(item, media.poster, base);
-      if (video.getAttribute('poster') !== poster) video.poster = poster;
+      if (video.getAttribute('poster') !== poster) {
+        video.poster = poster;
+        video.style.setProperty('--product-video-poster', `url(${JSON.stringify(video.poster)})`);
+      }
       if (reduceMotion.matches) {
         if (video.hasAttribute('src')) {
           video.removeAttribute('src');

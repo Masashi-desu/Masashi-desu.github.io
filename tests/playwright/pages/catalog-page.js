@@ -11,8 +11,9 @@ class CatalogPage extends SitePage {
     this.nextButton = page.locator('#catalog-pagination-next');
     this.previousButton = page.locator('#catalog-pagination-prev');
     this.categoryFilter = page.locator('#category-filter');
-    this.keycapVideo = page.locator('#catalog-product-keycapmaker video');
   }
+
+  productVideo(product) { return this.page.locator(`#catalog-product-${product.toLowerCase()} video`); }
 
   productLink(product, source = '') {
     const sourceSelector = source ? `[href*="from=${source}"]` : '';

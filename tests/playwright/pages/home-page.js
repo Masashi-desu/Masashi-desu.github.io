@@ -130,6 +130,18 @@ class HomePage extends SitePage {
       const barticalVideo = document.querySelector('.home-product-card[href*="products/Bartical/"] .home-product-card__media-video');
       const barticalVideoStyle = barticalVideo ? getComputedStyle(barticalVideo) : null;
       const barticalIconStyle = barticalIcon ? getComputedStyle(barticalIcon) : null;
+      const cardMedia = (product) => Array.from(document.querySelectorAll(`.home-product-card[href*="/${product}/"]`), (card) => {
+        const video = card.querySelector('video');
+        return video ? {
+          src: video.getAttribute('src'),
+          poster: video.getAttribute('poster'),
+          posterBackground: getComputedStyle(video).backgroundImage.includes(video.poster),
+          autoplay: video.autoplay,
+          muted: video.muted,
+          loop: video.loop,
+          playsInline: video.playsInline
+        } : null;
+      });
       const productVideoSources = Array.from(new Set(
         Array.from(document.querySelectorAll('.home-product-card__media-video'))
           .map((video) => video.getAttribute('src')).filter(Boolean)
@@ -177,17 +189,7 @@ class HomePage extends SitePage {
           videoHeight: barticalVideo.videoHeight,
           objectPosition: barticalVideoStyle.objectPosition
         } : null,
-        keycapMedia: Array.from(document.querySelectorAll('.home-product-card[href*="/KeycapMaker/"]'), (card) => {
-          const video = card.querySelector('video');
-          return video ? {
-            src: video.getAttribute('src'),
-            poster: video.getAttribute('poster'),
-            autoplay: video.autoplay,
-            muted: video.muted,
-            loop: video.loop,
-            playsInline: video.playsInline
-          } : null;
-        }),
+        themedMedia: { IconYard: cardMedia('IconYard'), KeycapMaker: cardMedia('KeycapMaker') },
         productVideoSources,
         reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches
       };
