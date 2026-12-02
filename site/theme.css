@@ -1942,24 +1942,15 @@ body.page-product--surround .site-footer__icon {
   background: #171612;
 }
 
-/* WebKitでは再生後にsrcを外すとposterが描画されないことがある。 */
-.catalog-product-section__video:not([src]),
-.home-product-card__media-video:not([src]) {
-  background-image: var(--product-video-poster);
-  background-size: cover;
-  background-position: var(--product-video-position, center);
-}
-
 #catalog-product-bartical .catalog-product-section__video {
   object-position: center top;
   transform-origin: center top;
 }
 
 @media (max-width: 700px) {
-  #catalog-product-keycapmaker .catalog-product-section__video {
+  #catalog-product-keycapmaker .catalog-product-section__media > img {
     /* 縦長画面の中心を、収録中のキーキャップと配列の位置に合わせる。 */
-    --product-video-position: 64% center;
-    object-position: var(--product-video-position);
+    object-position: 64% center;
   }
 }
 

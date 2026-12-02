@@ -131,16 +131,11 @@ class HomePage extends SitePage {
       const barticalVideoStyle = barticalVideo ? getComputedStyle(barticalVideo) : null;
       const barticalIconStyle = barticalIcon ? getComputedStyle(barticalIcon) : null;
       const cardMedia = (product) => Array.from(document.querySelectorAll(`.home-product-card[href*="/${product}/"]`), (card) => {
-        const video = card.querySelector('video');
-        return video ? {
-          src: video.getAttribute('src'),
-          poster: video.getAttribute('poster'),
-          posterBackground: getComputedStyle(video).backgroundImage.includes(video.poster),
-          autoplay: video.autoplay,
-          muted: video.muted,
-          loop: video.loop,
-          playsInline: video.playsInline
-        } : null;
+        const image = card.querySelector('img.home-product-card__media-image');
+        return {
+          src: image?.getAttribute('src'),
+          hasVideo: Boolean(card.querySelector('video'))
+        };
       });
       const productVideoSources = Array.from(new Set(
         Array.from(document.querySelectorAll('.home-product-card__media-video'))

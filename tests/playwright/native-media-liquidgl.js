@@ -1,8 +1,8 @@
 /**
  * テスト概要:
  *  - 目的: CIから分離したmacOS固有のH.264デコードとLiquidGL動画テクスチャ更新を、ローカルのリリース前ゲートで検証する。
- *  - 期待値: ChromiumとmacOS WebKitで一覧の全6本のMP4をデコード・再生し、LiquidGLが各video要素をtextureへ登録して実時間frameを更新する。Bartical詳細ではダーク／ライト両MP4がデコードされ、MP4内へ焼き込んだ1.4秒のクロスフェード境界を単一videoのネイティブループで途切れず再生する。
- *  - 検証方法: macOS上のPlaywright Chromium／WebKitからローカル静的サーバーを開く。videoのcodec対応、readyState、currentTime、LiquidGLのtexture・video frame stateを条件待ちで取得する。IconYard、KeycapMaker、OpenCBT FEではOSとサイトのテーマ変更後の再生、動きを減らす設定でのposter表示と解除後の再生を確認する。
+ *  - 期待値: ChromiumとmacOS WebKitで一覧の全3本のMP4をデコード・再生し、LiquidGLが各video要素をtextureへ登録して実時間frameを更新する。Bartical詳細ではダーク／ライト両MP4がデコードされ、MP4内へ焼き込んだ1.4秒のクロスフェード境界を単一videoのネイティブループで途切れず再生する。
+ *  - 検証方法: macOS上のPlaywright Chromium／WebKitからローカル静的サーバーを開く。videoのcodec対応、readyState、currentTime、LiquidGLのtexture・video frame stateを条件待ちで取得する。IconYard、KeycapMaker、OpenCBT FEではOSとサイトのテーマ変更、および「動きを減らす」の切り替えに応じて、対応するWebPが画像として読み込まれることを確認する。
  */
 const { startServer } = require('./support/static-server');
 const { CatalogPage } = require('./pages/catalog-page');
@@ -114,9 +114,7 @@ async function verifyCatalogPlayback(page, expectedSources, browserName) {
 async function verifyCatalog(page, baseUrl, browserName) {
   await page.goto(`${baseUrl}/products/`, { waitUntil: 'domcontentloaded' });
   const catalog = new CatalogPage(page);
-  await verifyCatalogPlayback(page, [
-    'Bartical/BarticalCardDemo.mp4', 'IconYard/catalog-dark.mp4', 'KeycapMaker/catalog-dark.mp4', 'OpenCBT-FE/catalog-dark.mp4'
-  ], browserName);
+  await verifyCatalogPlayback(page, ['Bartical/BarticalCardDemo.mp4'], browserName);
   await catalog.nextPage();
   await verifyCatalogPlayback(page, ['TypeFetch/TypeFetchCatalog.mp4', 'WinKinesis/winkinesis.mp4'], browserName);
   await catalog.previousPage();
@@ -124,13 +122,10 @@ async function verifyCatalog(page, baseUrl, browserName) {
     await page.emulateMedia({ colorScheme: 'dark' });
     await catalog.footer.selectTheme('system');
     await catalog.showProduct(`catalog-product-${product.toLowerCase()}`);
-    const video = await catalog.productVideo(product).elementHandle();
-    const waitForTheme = (theme, reduced = false) => page.waitForFunction(({ video, base, reduced }) => {
-      if (video.getAttribute('poster') !== base + '.webp') return false;
-      if (reduced) return video.paused && !video.autoplay && !video.hasAttribute('src')
-        && getComputedStyle(video).backgroundImage.includes(video.poster);
-      return video.currentSrc.endsWith(base + '.mp4') && video.readyState >= 2 && video.currentTime > 0.1;
-    }, { video, base: `${product}/catalog-${theme}`, reduced });
+    const image = await catalog.productImage(product).elementHandle();
+    const waitForTheme = (theme, reduced = false) => page.waitForFunction(({ image, source }) =>
+      image.currentSrc.endsWith('/' + source) && image.complete && image.naturalWidth > 0,
+      { image, source: `${product}/catalog-${theme}${reduced ? '' : '-loop'}.webp` });
 
     await waitForTheme('dark');
     await page.emulateMedia({ colorScheme: 'light' });

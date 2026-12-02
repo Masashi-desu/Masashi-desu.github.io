@@ -7,13 +7,13 @@ import { chromium } from 'playwright';
 const root = resolve(import.meta.dirname, '..');
 const productsDir = join(root, 'site/products');
 const viewport = { width: 1440, height: 900 };
-const fps = 25;
+const fps = 15;
 
 function ffmpeg(args) {
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', ...args]);
 }
 
-function encodeShots(shots, posterShot, video, poster) {
+function encodeShots(shots, posterShot, animation, poster) {
   const inputs = [];
   const filters = shots.map(({ path, frames }, i) => {
     inputs.push('-i', path);
@@ -25,9 +25,9 @@ function encodeShots(shots, posterShot, video, poster) {
     return `[${i}:v]setpts=(PTS-STARTPTS)*${speed},fps=${fps},tpad=stop_mode=clone:stop_duration=1,trim=end_frame=${frames}[v${i}]`;
   });
   const clips = shots.map((_, i) => `[v${i}]`).join('');
-  filters.push(clips + `concat=n=${shots.length}:v=1:a=0[out]`);
+  filters.push(clips + `concat=n=${shots.length}:v=1:a=0,scale=1280:800:flags=lanczos[out]`);
   ffmpeg([...inputs, '-filter_complex', filters.join(';'), '-map', '[out]', '-an',
-    '-c:v', 'libx264', '-crf', '21', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', video]);
+    '-c:v', 'libwebp_anim', '-quality', '78', '-loop', '0', animation]);
   const still = shots.find(({ name }) => name === posterShot);
   ffmpeg(['-sseof', '-0.16', '-i', still.path, '-frames:v', '1',
     '-c:v', 'libwebp', '-quality', '85', poster]);
@@ -64,11 +64,11 @@ export async function recordProductDemo(productName, posterShot, recordDemo) {
       } finally {
         await context.close();
       }
-      const video = join(take, theme + '.mp4');
+      const animation = join(take, theme + '-loop.webp');
       const poster = join(take, theme + '.webp');
-      encodeShots(shots, posterShot, video, poster);
+      encodeShots(shots, posterShot, animation, poster);
       const media = product.catalog_media[theme];
-      outputs.push([video, media.video], [poster, media.poster]);
+      outputs.push([animation, media.animation], [poster, media.poster]);
     }
   } finally {
     await browser.close();

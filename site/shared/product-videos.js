@@ -5,37 +5,42 @@
     return base + (item.dir || '') + value;
   }
 
-  function forContainer(container, className, base = '') {
+  function forContainer(container, videoClass, base = '') {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const themedItems = new WeakMap();
-    const videos = () => container.querySelectorAll('video.' + className);
 
-    function syncTheme(video) {
-      const item = themedItems.get(video);
+    function syncImage(image) {
+      const item = themedItems.get(image);
       if (!item) return;
       const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
       const media = item.catalog_media[theme];
-      const poster = assetPath(item, media.poster, base);
-      if (video.getAttribute('poster') !== poster) {
-        video.poster = poster;
-        video.style.setProperty('--product-video-poster', `url(${JSON.stringify(video.poster)})`);
-      }
-      if (reduceMotion.matches) {
-        if (video.hasAttribute('src')) {
-          video.removeAttribute('src');
-          video.load(); // 現在のフレームを破棄して対応するposterを表示する。
-        }
-      } else {
-        const source = assetPath(item, media.video, base);
-        if (video.getAttribute('src') !== source) video.src = source;
-      }
+      // 以前の製品データがキャッシュにある場合も、テーマに合う静止画を使う。
+      const path = reduceMotion.matches ? media.poster : (media.animation || media.poster);
+      const source = assetPath(item, path, base);
+      if (image.getAttribute('src') !== source) image.src = source;
     }
 
-    function create(item) {
+    function syncImages() {
+      container.querySelectorAll('img').forEach(syncImage);
+    }
+
+    function create(item, imageClass = videoClass) {
+      if (item.catalog_media) {
+        const image = document.createElement('img');
+        image.className = imageClass;
+        image.alt = '';
+        image.draggable = false;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        themedItems.set(image, item);
+        syncImage(image);
+        return image;
+      }
+
       const source = assetPath(item, item.video, base);
-      if (!item.catalog_media && !source) return null;
+      if (!source) return null;
       const video = document.createElement('video');
-      video.className = className;
+      video.className = videoClass;
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
@@ -45,21 +50,15 @@
       video.setAttribute('aria-hidden', 'true');
       video.setAttribute('disablepictureinpicture', '');
       video.setAttribute('disableremoteplayback', '');
-      if (item.catalog_media) {
-        themedItems.set(video, item);
-        syncTheme(video);
-      } else {
-        const poster = assetPath(item, item.header, base);
-        if (poster) video.poster = poster;
-        video.src = source;
-      }
+      const poster = assetPath(item, item.header, base);
+      if (poster) video.poster = poster;
+      video.src = source;
       return video;
     }
 
     function syncPlayback() {
-      videos().forEach((video) => {
+      container.querySelectorAll('video.' + videoClass).forEach((video) => {
         video.autoplay = !reduceMotion.matches;
-        syncTheme(video);
         if (reduceMotion.matches) {
           video.pause();
         } else {
@@ -68,11 +67,16 @@
       });
     }
 
-    new MutationObserver(() => videos().forEach(syncTheme)).observe(document.documentElement, {
+    function onMotionChange() {
+      syncImages();
+      syncPlayback();
+    }
+
+    new MutationObserver(syncImages).observe(document.documentElement, {
       attributes: true, attributeFilter: ['data-theme']
     });
-    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', syncPlayback);
-    else reduceMotion.addListener(syncPlayback);
+    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', onMotionChange);
+    else reduceMotion.addListener(onMotionChange);
     return { create, syncPlayback };
   }
 

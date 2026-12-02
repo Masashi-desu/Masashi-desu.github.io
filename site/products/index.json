@@ -11,11 +11,11 @@
     "header": "IconYard/catalog-light.webp",
     "catalog_media": {
       "light": {
-        "video": "IconYard/catalog-light.mp4",
+        "animation": "IconYard/catalog-light-loop.webp",
         "poster": "IconYard/catalog-light.webp"
       },
       "dark": {
-        "video": "IconYard/catalog-dark.mp4",
+        "animation": "IconYard/catalog-dark-loop.webp",
         "poster": "IconYard/catalog-dark.webp"
       }
     },
@@ -38,11 +38,11 @@
     "header": "OpenCBT-FE/catalog-light.webp",
     "catalog_media": {
       "light": {
-        "video": "OpenCBT-FE/catalog-light.mp4",
+        "animation": "OpenCBT-FE/catalog-light-loop.webp",
         "poster": "OpenCBT-FE/catalog-light.webp"
       },
       "dark": {
-        "video": "OpenCBT-FE/catalog-dark.mp4",
+        "animation": "OpenCBT-FE/catalog-dark-loop.webp",
         "poster": "OpenCBT-FE/catalog-dark.webp"
       }
     },
@@ -84,11 +84,11 @@
     "header": "KeycapMaker/screenshot.png",
     "catalog_media": {
       "light": {
-        "video": "KeycapMaker/catalog-light.mp4",
+        "animation": "KeycapMaker/catalog-light-loop.webp",
         "poster": "KeycapMaker/catalog-light.webp"
       },
       "dark": {
-        "video": "KeycapMaker/catalog-dark.mp4",
+        "animation": "KeycapMaker/catalog-dark-loop.webp",
         "poster": "KeycapMaker/catalog-dark.webp"
       }
     },

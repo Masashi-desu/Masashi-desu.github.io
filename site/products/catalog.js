@@ -32,7 +32,7 @@
   const footerNavLink = document.querySelector('.catalog-section-nav__footer-link');
   const footerTarget = footerNavLink ? document.getElementById(footerNavLink.dataset.footerTarget) : null;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const productVideos = window.MDWProductVideos.forContainer(grid, 'catalog-product-section__video');
+  const productMedia = window.MDWProductVideos.forContainer(grid, 'catalog-product-section__video');
   const controls = {
     wrapper: document.getElementById('product-controls'),
     category: document.getElementById('category-filter'),
@@ -684,9 +684,9 @@
       const media = document.createElement('div');
       media.className = 'catalog-product-section__media';
       media.setAttribute('aria-hidden', 'true');
-      const video = productVideos.create(item);
-      if (video) {
-        media.appendChild(video);
+      const preview = productMedia.create(item, 'catalog-product-section__image');
+      if (preview) {
+        media.appendChild(preview);
       } else if (headerPath || iconPath) {
         const image = document.createElement('img');
         image.src = headerPath || iconPath;
@@ -762,7 +762,7 @@
 
     updateResultCount(lang, pageEntries.length);
     updatePaginationStatus(lang);
-    productVideos.syncPlayback();
+    productMedia.syncPlayback();
 
     if (window.mdwTheme && typeof window.mdwTheme.focusPressables === 'function') {
       window.mdwTheme.focusPressables(grid);

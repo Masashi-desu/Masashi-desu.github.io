@@ -19,9 +19,8 @@
 - `site/products/index.json`（公開URLは `/products/index.json`）に `video` がある製品は、ホームの製品カードと同じ動画を一覧sectionの背景にも使用する。
 - `header` は動画のposterとして使用し、動画はミュート・ループ・インラインで自動再生する。
 - 一覧の背景動画にはH.264 MP4を使用し、LiquidGL内でも再生中のフレームを合成する。
-- IconYard、OpenCBT FE、KeycapMakerの一覧背景と[ホームの製品カード](./home-products.md#カード映像)は、サイトの適用テーマに対応する `catalog_media.light` または `catalog_media.dark` の動画とposterを使う。システム設定の変化とフッターでのテーマ変更を再読み込みなしで反映する。動きを減らす設定では対応するposterだけを読み込む。KeycapMakerはデスクトップで編集パネルと3Dモデルを一緒に見せ、幅700px以下では3Dモデルを中心に切り抜く。
+- IconYard、OpenCBT FE、KeycapMakerの一覧背景と[ホームの製品カード](./home-products.md#カード映像)は、サイトの適用テーマに対応する `catalog_media.light` または `catalog_media.dark` のアニメーションWebP（`animation`）を `img` で表示する。システム設定の変化とフッターでのテーマ変更を再読み込みなしで反映する。動きを減らす設定では同じ画像要素にテーマ別の静止画（`poster`）だけを読み込む。KeycapMakerはデスクトップで編集パネルと3Dモデルを一緒に見せ、幅700px以下では3Dモデルを中心に切り抜く。
 - `prefers-reduced-motion: reduce` では自動再生を停止し、posterを表示する。実行中の設定変更にも追従する。
-- テーマ別動画の再生中に「動きを減らす」が有効になった場合はMP4の参照を外す。WebKitでも静止画が残るよう、一覧とホームカードで同じposterを動画要素の背景にも表示する。
 - Barticalは `site/products/Bartical/BarticalCardDemo.mp4` と `site/products/Bartical/screenshot.png` をホームカードと一覧で共有する。
 - 製品一覧のBartical背景動画はレスポンシブ時も上端を基準に切り抜き、拡大時を含めて映像上端のメニューバーが表示範囲から押し出されないようにする。
 - Barticalの一覧アイコンは、正式256pxアプリアイコンから透明な光学余白だけを除いた `BarticalCatalogIcon.png` を使う。表示領域内に余白を作らず、追加の角丸やボックスシャドウも重ねない。
@@ -31,7 +30,7 @@
 
 `npm run record:opencbt-fe` で製品データの公開メニューを開き、ライト・ダークの各テーマを画面上で選択する。ローカル版を使う場合はメニューのURLを `npm run record:opencbt-fe -- <URL>` で渡す。必要なツールはKeycapMakerと共通。
 
-[収録スクリプト](../../tools/record-opencbt-fe.mjs)は、制限時間なしで2022年12月の科目Aサンプル問題を開く。問2の解答、正答の確認、詳細解説の流れ図と配列を順に収録し、解説の途中をポスターに使う。完成したMP4とWebPは `site/products/OpenCBT-FE/`、元映像は `.temp/opencbt-fe-recording/` に保存する。掲載アイコンには公開アプリのApple Touch Iconを使用する。
+[収録スクリプト](../../tools/record-opencbt-fe.mjs)は、制限時間なしで2022年12月の科目Aサンプル問題を開く。問2の解答、正答の確認、詳細解説の流れ図と配列を順に収録し、解説の途中をポスターに使う。ループ用とポスター用のWebPは `site/products/OpenCBT-FE/`、元映像は `.temp/opencbt-fe-recording/` に保存する。掲載アイコンには公開アプリのApple Touch Iconを使用する。
 
 収録した問2の出典はIPA「基本情報技術者試験 科目A試験サンプル問題セット」（2022年12月公表）。操作可能な流れ図はOpenCBT FEによる改変・解説。画面内の出典表示も収録する。[IPAの公開資料](https://www.ipa.go.jp/shiken/syllabus/henkou/2022/20221226.html)
 
@@ -43,11 +42,11 @@ KeycapMakerと同じPlaywright Chromium、ffmpeg、ffprobeを使う。次のコ�
 npm run record:iconyard
 ```
 
-[IconYardの収録スクリプト](../../tools/record-iconyard.mjs)は「Paper Plane」を追加して輪郭と折り目を格子上に描き、片面をバケツで塗る。SVGのダウンロードを確認し、ライブラリのブランドマークに戻る。[共通の収録・エンコード処理](../../tools/record-product-demo.mjs)が両テーマのカットを揃え、1440×900・25fpsの無音H.264映像と完成図のWebPを `site/products/IconYard/catalog-{light,dark}.{mp4,webp}` に出力する。カットごとの元映像は `.temp/iconyard-recording/take-*/` に保存する。
+[IconYardの収録スクリプト](../../tools/record-iconyard.mjs)は「Paper Plane」を追加して輪郭と折り目を格子上に描き、片面をバケツで塗る。SVGのダウンロードを確認し、ライブラリのブランドマークに戻る。[共通の収録・エンコード処理](../../tools/record-product-demo.mjs)が両テーマのカットを揃え、1280×800・15fpsのループ映像を `catalog-{light,dark}-loop.webp`、完成図を `catalog-{light,dark}.webp` として `site/products/IconYard/` に出力する。カットごとの元映像は `.temp/iconyard-recording/take-*/` に保存する。
 
 ### KeycapMakerの再収録
 
-依存パッケージを `npm ci` で入れ、`npx playwright install chromium` を実行する。H.264（libx264）とWebP（libwebp）に対応した `ffmpeg` と、同梱の `ffprobe` をPATHに用意する。
+依存パッケージを `npm ci` で入れ、`npx playwright install chromium` を実行する。アニメーションWebP（libwebp_anim）と静止WebP（libwebp）に対応した `ffmpeg` と、同梱の `ffprobe` をPATHに用意する。
 
 ```sh
 npm run record:keycapmaker
@@ -65,7 +64,7 @@ npm run record:keycapmaker
 
 完成時のシェルは藍色 `#405873`、トップハットは淡い青灰色 `#C8D7E8`、印字は濃紺 `#1F3046`。青系の色相を揃え、面と文字を明度差で区別する。ホーミングだけに補色に近いアンバー `#9A622C` を使う。色は収録スクリプト先頭の `palette` にまとめている。
 
-編集内容と各カットの秒数は [収録スクリプトのrecordDemo](../../tools/record-keycapmaker.mjs) で調整する。形・色・印字の値を変える操作はすべて収録する。GitHubの応答待ちはカット間に置き、両テーマの切り替わりを同じフレームに揃える。両方の収録が成功すると1440×900・25fpsの無音MP4と、ホーミング編集後の完成したShiftキーを写したWebPを `site/products/KeycapMaker/catalog-{light,dark}.{mp4,webp}` へ保存する。カット別の元映像は `.temp/keycapmaker-recording/take-*/` に残る。
+編集内容と各カットの秒数は [収録スクリプトのrecordDemo](../../tools/record-keycapmaker.mjs) で調整する。形・色・印字の値を変える操作はすべて収録する。GitHubの応答待ちはカット間に置き、両テーマの切り替わりを同じフレームに揃える。両方の収録が成功すると1280×800・15fpsのアニメーションWebPと、ホーミング編集後のShiftキーを写した静止WebPを、IconYardと同じ命名で `site/products/KeycapMaker/` へ保存する。カット別の元映像は `.temp/keycapmaker-recording/take-*/` に残る。
 
 ## LiquidGL
 
@@ -78,4 +77,4 @@ npm run record:keycapmaker
 
 - `npm run test:liquidgl-return-position`: X内蔵ブラウザなどの `WKWebView` で履歴復帰後も古い `visualViewport` offsetへ引きずられず、LiquidGLの描画矩形が固定ナビのDOM矩形と一致することを検証する。
 - `npm run test:liquidgl-segment-mobile`: iOS Mobile Safari相当のWebKitで、内蔵NaughtyDOM rasteriserの画像読込がsnapshot中に滞留する条件とWebGL context破棄を再現し、CSS fallbackからLiquidGL描画へ復帰することを検証する。
-- `npm run test:native-media`: macOS Chromium／WebKitで実MP4をデコードし、一覧の両ページにまたがる6本の動画がLiquidGL textureへ登録されて実時間frameを更新すること、IconYard、OpenCBT FE、KeycapMakerのテーマ別動画と静止画の切り替え、Barticalのテーマ別再生を検証する。Linux WebKitのcodecや仮想GPUでは代替しない。
+- `npm run test:native-media`: macOS Chromium／WebKitで実MP4をデコードし、一覧の両ページにまたがる3本の動画がLiquidGL textureへ登録されて実時間frameを更新すること、IconYard、OpenCBT FE、KeycapMakerのテーマ別アニメーションWebPと静止画の切り替え、Barticalのテーマ別再生を検証する。Linux WebKitのcodecや仮想GPUでは代替しない。

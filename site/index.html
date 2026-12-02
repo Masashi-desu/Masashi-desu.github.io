@@ -194,7 +194,7 @@
     </div>
   </footer>
   <script vite-ignore src="theme.js"></script>
-  <script vite-ignore src="shared/product-videos.js"></script>
+  <script vite-ignore src="shared/product-videos.js?v=2"></script>
   <script vite-ignore src="shared/overlay-scrollbars.js"></script>
   <script vite-ignore src="footer.js"></script>
   <script vite-ignore src="vendor/embla-carousel.umd.js"></script>
@@ -233,7 +233,7 @@
         productExternalCta: '公式サイトへ'
       };
       const productGrid = document.getElementById('home-product-grid');
-      const productVideos = window.MDWProductVideos.forContainer(productGrid, 'home-product-card__media-video', 'products/');
+      const productMedia = window.MDWProductVideos.forContainer(productGrid, 'home-product-card__media-video', 'products/');
       const sectionButtons = Array.from(document.querySelectorAll('.home-section-nav__button'));
       const sectionNav = document.querySelector('.home-section-nav__track');
       const footerNavLink = document.querySelector('.home-section-nav__footer-link');
@@ -498,18 +498,18 @@
           const titleText = lang === 'en' ? (item.title_en || item.title) : (item.title_ja || item.title);
           const descText = lang === 'en' ? (item.desc_en || item.desc) : (item.desc_ja || item.desc);
           const headerPath = (item.header || '').trim();
-          const video = productVideos.create(item);
+          const preview = productMedia.create(item, 'home-product-card__media-image');
           const iconPath = (item.image || '').trim();
           const hasHeader = Boolean(headerPath);
           const hasIcon = Boolean(iconPath);
-          const hasMedia = video || hasHeader || hasIcon;
+          const hasMedia = preview || hasHeader || hasIcon;
 
           if (hasMedia) {
             const media = document.createElement('div');
             media.className = 'home-product-card__media';
 
-            if (video) {
-              media.appendChild(video);
+            if (preview) {
+              media.appendChild(preview);
             } else if (hasHeader) {
               const image = document.createElement('img');
               image.src = `products/${item.dir || ''}${headerPath}`;
@@ -591,7 +591,7 @@
           link.setAttribute('aria-hidden', 'true');
           link.tabIndex = -1;
         });
-        productVideos.syncPlayback();
+        productMedia.syncPlayback();
       }
 
       function updateLanguage(locale) {

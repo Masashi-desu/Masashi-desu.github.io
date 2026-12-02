@@ -13,7 +13,7 @@ class CatalogPage extends SitePage {
     this.categoryFilter = page.locator('#category-filter');
   }
 
-  productVideo(product) { return this.page.locator(`#catalog-product-${product.toLowerCase()} video`); }
+  productImage(product) { return this.page.locator(`#catalog-product-${product.toLowerCase()} img.catalog-product-section__image`); }
 
   productLink(product, source = '') {
     const sourceSelector = source ? `[href*="from=${source}"]` : '';

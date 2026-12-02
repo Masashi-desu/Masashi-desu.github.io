@@ -9,7 +9,7 @@
 ## カード映像
 
 - `site/products/index.json`（公開URLは `/products/index.json`）に `video` があるプロダクトは、`header` の静止画をposterとして保ちながら、カードのメディア領域でミュート・インライン・自動ループ再生する。
-- [IconYard](./product-catalog.md#iconyardの再収録)、[OpenCBT FE](./product-catalog.md#opencbt-feの再収録)、[KeycapMaker](./product-catalog.md#keycapmakerの再収録)は製品一覧の収録映像を共有する。元のカードとループ用の複製カードは、サイトのテーマ変更に合わせて同じライト版・ダーク版に切り替わる。動きを減らす設定では、そのテーマのWebPだけを読み込む。
+- [IconYard](./product-catalog.md#iconyardの再収録)、[OpenCBT FE](./product-catalog.md#opencbt-feの再収録)、[KeycapMaker](./product-catalog.md#keycapmakerの再収録)は製品一覧と同じアニメーションWebPを `img` で表示する。元のカードとカルーセル用の複製カードは、テーマ変更に合わせてライト版・ダーク版を切り替える。動きを減らす設定では、そのテーマの静止画だけを読み込む。
 - Barticalカードは640×388、30fps、H.264 High Profile、YUV 4:2:0、音声なし、faststartの `site/products/Bartical/BarticalCardDemo.mp4` を使用する。変換元など継続保守に不要な素材を残す場合は `.temp/` で管理し、公開対象や仕様上の必須入力にしない。
 - TypeFetchとWinKinesisは既存GIFを30fps、H.264、YUV 4:2:0、音声なし、faststartのMP4へ変換し、それぞれ `site/products/TypeFetch/TypeFetchCatalog.mp4` と `site/products/WinKinesis/winkinesis.mp4` をカード映像に使用する。元GIFはposterと既存用途のために維持する。
 - Barticalカードの映像はレスポンシブ時も上端を基準に切り抜き、映像上端のメニューバーを優先して表示範囲へ収める。

@@ -1,7 +1,7 @@
 /**
  * テスト概要:
- *  - 目的: 製品一覧が全件を同時描画せず5件単位でページ切り替えし、アニメーション背景をLiquidGLのリアルタイム動画経路へ渡すことを確認する。
- *  - 期待値: 8件中1ページ目は1〜5の5section、2ページ目は6〜8を描画する。前後ボタン・現在ページ・全体通番が同期する。番号列はデスクトップと320px幅で横スクロールを発生させず、5個すべて操作できる。最後の番号のフォーカスリングはボタンの内側に表示する。IconYard、OpenCBT FE、Bartical、KeycapMaker、TypeFetch、WinKinesisの背景はposter付きMP4をミュート・ループ・インライン再生する。Bartical背景は画面比率にかかわらず上端を基準に切り抜く。LiquidGLセグメントは暗色tintで動画の明部を抑え、検索sectionとの切替を640ms linearで補間する。DOM差し替え後は除去済み動画を破棄して、1ページ目へ戻したときに新しいvideo要素を再検出する。
+ *  - 目的: 製品一覧が全件を同時描画せず5件単位でページ切り替えし、MP4背景をLiquidGLのリアルタイム動画経路へ渡すことを確認する。
+ *  - 期待値: 8件中1ページ目は1〜5の5section、2ページ目は6〜8を描画する。前後ボタン・現在ページ・全体通番が同期する。番号列はデスクトップと320px幅で横スクロールを発生させず、5個すべて操作できる。最後の番号のフォーカスリングはボタンの内側に表示する。Bartical、TypeFetch、WinKinesisの背景はposter付きMP4をミュート・ループ・インライン再生する。Bartical背景は画面比率にかかわらず上端を基準に切り抜く。LiquidGLセグメントは暗色tintで動画の明部を抑え、検索sectionとの切替を640ms linearで補間する。DOM差し替え後は除去済み動画を破棄して、1ページ目へ戻したときに新しいvideo要素を再検出する。
  *  - 検証方法: ローカル静的サーバーで /products/ をChromiumまたはWebKitに開き、DOM数、ナビ番号、ページ状態、動画属性とLiquidGL rendererの動画一覧を取得する。viewport変更後、実際のrefreshを維持したspyを使って前後ページを操作し、rendererが現在のDOMだけを追跡することを確認する。codec・GPU・実時間に依存する動画frame更新はmacOS専用のnative-media-liquidgl.jsで検証する。
  */
 const { CatalogPage } = require('./pages/catalog-page');
@@ -65,8 +65,8 @@ async function main() {
     await page.waitForFunction(() => {
       const videos = Array.from(document.querySelectorAll('.catalog-product-section__video'));
       const renderer = window.__liquidGLRenderer__;
-      return videos.length === 4
-        && renderer?._videoNodes?.length === 4
+      return videos.length === 1
+        && renderer?._videoNodes?.length === 1
         && videos.every((video) => renderer._videoNodes.includes(video));
     }, null, { timeout: 15000 });
 
@@ -94,12 +94,7 @@ async function main() {
     assert(firstPage.page === '1' && firstPage.pageLabel === '1 / 2', 'First page status was incorrect', firstPage);
     assert(firstPage.prevDisabled && !firstPage.nextDisabled, 'First page controls were incorrect', firstPage);
     assert(firstPage.count === '5件表示 / 全8件', 'First page result count was incorrect', firstPage);
-    const expectedVideoSources = [
-      'Bartical/BarticalCardDemo.mp4',
-      'IconYard/catalog-dark.mp4',
-      'KeycapMaker/catalog-dark.mp4',
-      'OpenCBT-FE/catalog-dark.mp4'
-    ];
+    const expectedVideoSources = ['Bartical/BarticalCardDemo.mp4'];
     assert(
       JSON.stringify(firstPage.catalogVideoSources) === JSON.stringify(expectedVideoSources)
         && JSON.stringify(firstPage.liquidDynamicVideoSources) === JSON.stringify(expectedVideoSources),
@@ -270,8 +265,8 @@ async function main() {
     await page.waitForFunction(() => {
       const videos = Array.from(document.querySelectorAll('.catalog-product-section__video'));
       const renderer = window.__liquidGLRenderer__;
-      return videos.length === 4
-        && renderer?._videoNodes?.length === 4
+      return videos.length === 1
+        && renderer?._videoNodes?.length === 1
         && videos.every((video) => renderer._videoNodes.includes(video));
     });
     const restoredPage = await catalog.readPaginationState();
