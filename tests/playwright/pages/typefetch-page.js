@@ -9,19 +9,14 @@ class TypeFetchPage extends ProductPage {
   }
 
   async focusInput() { await this.calloutInput.click({ position: { x: 16, y: 16 } }); }
-  async waitForTheme(theme) {
-    await this.page.waitForFunction((expected) => document.documentElement.dataset.theme === expected, theme);
+  async waitForTheme({ theme, topbar, targetWindow }) {
     await this.page.waitForFunction((expected) => {
-      const topbar = document.querySelector('.tf-topbar');
-      const targetWindow = document.querySelector('.tf-target-window');
-      if (!topbar || !targetWindow) {
-        return false;
-      }
-      const expectedTopbar = expected === 'light' ? 'rgba(244, 247, 251, 0.82)' : 'rgba(7, 9, 16, 0.78)';
-      const expectedWindow = expected === 'light' ? 'rgb(255, 255, 255)' : 'rgb(17, 20, 29)';
-      return getComputedStyle(topbar).backgroundColor === expectedTopbar
-        && getComputedStyle(targetWindow).backgroundColor === expectedWindow;
-    }, theme);
+      const header = document.querySelector('.tf-topbar');
+      const demo = document.querySelector('.tf-target-window');
+      return document.documentElement.dataset.theme === expected.theme && header && demo
+        && getComputedStyle(header).backgroundColor === expected.topbar
+        && getComputedStyle(demo).backgroundColor === expected.targetWindow;
+    }, { theme, topbar, targetWindow });
   }
 
   async readThemeState() {

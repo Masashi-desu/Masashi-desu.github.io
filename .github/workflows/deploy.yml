@@ -71,6 +71,7 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
 
       # Local checks are selected by change impact (CONTRIBUTING.md).
+      # test:ci runs static package checks once, then one fixture per browser engine.
       # Full page/media/GPU suites run locally when affected; broad or unknown
       # impact requires the full gate. This minimal CI does not replace them.
       - name: Run minimal Linux compatibility checks

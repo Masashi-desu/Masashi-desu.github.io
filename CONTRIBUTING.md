@@ -103,7 +103,7 @@ push前は `git status --short` と `git diff --check` で最終差分を再確�
 
 `site/products/TypeFetch/appcast.xml` だけのpushは通常のPages workflowから除外します。appcast同期workflowが同じcommitを事前検証し、buildしてPagesへdeployするためです。appcastを手作業で編集・pushせず、後述の同期workflowを使用します。
 
-軽量CIは文書・公開範囲分類・品質ゲート構成・appcast・スクロールcore・生成bundleを検証し、本番buildと正式／互換appcast出力を確認します。ブラウザ検証は配布アーカイブだけを使う最小ページをChromiumとWebKitで動かし、型定義、必須CSS、wheel/touch入力、選択と到着、ナビ表示、destroyを確認します。全画面のレイアウト、多数のviewport、長時間アニメーション、実サイトのwheel回帰、3D、H.264、LiquidGL/WebGLはローカルで影響範囲に応じて選び、フルゲート時にはすべて実施します。
+軽量CIは文書・公開範囲分類・品質ゲート構成・appcast・Barticalの配信ファイル・スクロールcore・生成bundleを検証し、本番buildと正式／互換appcast出力を確認します。配布アーカイブのESMと型定義は非ブラウザ検証で1回確認します。ブラウザ検証は配布アーカイブだけを使う最小ページをChromiumとWebKitで動かし、必須CSS、wheel/touch入力、選択と到着、ナビ表示、destroyを確認します。全画面のレイアウト、多数のviewport、長時間アニメーション、実サイトのwheel回帰、3D、H.264、LiquidGL/WebGLはローカルで影響範囲に応じて選び、フルゲート時にはすべて実施します。
 
 `test:ci` の軽量化で `npm test` の範囲が縮まないよう、フル検証は独立した `test:full` を参照します。この分離と両公開workflowの接続は `npm run test:quality-gate-contract` で検証します。
 
@@ -169,7 +169,7 @@ npm run test:typefetch-appcast
 
 ### 自動テストの記述
 
-ブラウザテストは Page Object Model を使い、ページ固有のロケーター・操作・状態取得を `tests/playwright/pages/`、共通UIを `tests/playwright/components/`、配信やfixtureなどの準備を `tests/playwright/support/` へまとめます。期待値とassert、ブラウザ・端末条件はテスト側に置きます。GPU、動画frame、イベント欠落の注入など、回帰条件そのものを表す低レベルの観測・操作はテストに残せます。責務と重複を見直す基準は [ブラウザテストの構成](tests/playwright/README.md) を参照してください。
+ブラウザシナリオはホーム・製品一覧・製品詳細・共通UI・macOS固有の検証に分けます。配信ファイルだけで判定できる検査は非ブラウザ検証に置きます。ブラウザテストは Page Object Model を使い、ページ固有のロケーター・操作・状態取得を `tests/playwright/pages/`、共通UIを `tests/playwright/components/`、配信やfixtureなどの準備を `tests/playwright/support/` へまとめます。期待値とassert、ブラウザ・端末条件はテスト側に置きます。GPU、動画frame、イベント欠落の注入など、回帰条件そのものを表す低レベルの観測・操作はテストに残せます。責務と重複を見直す基準は [ブラウザテストの構成](tests/playwright/README.md) を参照してください。
 
 Playwright などで追加する自動テストスクリプトには、次の内容をファイル先頭のコメントに記載します。
 
@@ -177,4 +177,4 @@ Playwright などで追加する自動テストスクリプトには、次の内
 - **期待値**: 判定基準となる色、レイアウト、状態などの具体的な値。
 - **検証方法**: ページの開き方、操作手順、値の取得方法など。
 
-テスト名も内容が判別できるように命名します。既存例は `tests/playwright/footer-accent-focus.js` と `tests/playwright/surround1x0-light-theme.js` です。製品一覧と LiquidGL に固有の回帰条件と対応コマンドは `docs/design/product-catalog.md` を参照します。
+テスト名も内容が判別できるように命名します。既存例は `tests/playwright/shared/footer-accent-focus.js` と `tests/playwright/products/surround1x0-light-theme.js` です。製品一覧と LiquidGL に固有の回帰条件と対応コマンドは `docs/design/product-catalog.md` を参照します。

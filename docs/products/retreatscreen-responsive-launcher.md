@@ -10,7 +10,7 @@ RetreatScreen 製品ページ先頭のランチャーパネルは、表示幅が
 - 幅と高さの比が `9:20` 以下（高さが幅の約 2.22 倍以上）の極端な縦長ブラウザでは、パネル高を本家 Mac アプリの `796 × 850` 比率に制限する。通常のiPhone 17 Pro相当の比率は画面高への追従を維持する。
 - `48rem` を超え、本家比率を維持できる表示では、タイトル、閉じるボタン、Edit ボタン、アプリアイコン、セル、グリッドを本家寸法から一様に拡縮する。
 
-この境界は `tests/playwright/retreatscreen-mobile-panel-fit.js` で Chromium と WebKit の両方を検証する。レイアウト viewport より `visualViewport` が低い iOS 内蔵ブラウザ相当の状態、ブラウザバー開閉時の高さ固定、向き変更後の再計測も同テストで再現する。
+この境界は `tests/playwright/products/retreatscreen-mobile-panel-fit.js` で Chromium と WebKit の両方を検証する。レイアウト viewport より `visualViewport` が低い iOS 内蔵ブラウザ相当の状態、ブラウザバー開閉時の高さ固定、向き変更後の再計測も同テストで再現する。
 
 ## 編集モードの操作仕様
 
@@ -23,4 +23,4 @@ RetreatScreen 製品ページ先頭のランチャーパネルは、表示幅が
 - 編集モードを終了すると、各アイコンのリンク先、ページ遷移方向、キーボードフォーカス、押下可能な視覚効果を通常モードの状態へ戻す。
 - 編集中に言語を切り替えて戻り先リンクとMac App Storeリンクが再同期されても、編集モードを終了するまではアイコンのリンク操作を再有効化しない。編集モード終了後は切替後の言語に対応するストアリンクを復元する。
 
-この操作境界は `tests/playwright/retreatscreen-edit-mode-actions.js` で Chromium と WebKit の両方を検証する。
+この操作境界は `tests/playwright/products/retreatscreen-edit-mode-actions.js` で Chromium と WebKit の両方を検証する。

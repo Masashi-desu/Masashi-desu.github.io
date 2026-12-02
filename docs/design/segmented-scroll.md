@@ -36,7 +36,7 @@ ESMの `index.js` を正本とし、同梱の `index.d.ts` でAPIを定義する
 ## 開発・配布前の検証
 
 - ESMを変更したら `npm run build:segmented-scroll` でbrowser bundleを更新する。`npm run test:segmented-bundle` は正本との一致を検査する。
-- `npm run test:segmented-package` と `npm run test:segmented-package:webkit` は `npm pack` のアーカイブを `.temp/` に展開し、その中身だけからESM・必須CSS・最小ページを実行する。サイトのthemeや演出コードを読まず、状態通知・ARIA・破棄処理をChromium/WebKitで検証する。TypeScriptの利用例も同じアーカイブを参照してコンパイルする。公開処理は行わない。
+- `npm run test:segmented-package` と `npm run test:segmented-package:webkit` は `npm pack` のアーカイブを `.temp/` に展開し、その中身だけからESM・必須CSS・最小ページを実行する。サイトのthemeや演出コードを読まず、状態通知・ARIA・破棄処理をChromium/WebKitで検証する。単独コマンドにはアーカイブの収録物・ESM・TypeScript利用例の静的検証を含む。フルゲートとCIではこの静的検証を非ブラウザ枠で1回行い、各エンジンは独立したアーカイブで画面を検証する。公開処理は行わない。
 - 上記を既存の `test:pc-browser` / `test:webkit` と `npm test` に含める。配布前には正式なAPI互換性方針と、対象端末・支援技術での実機検証を追加で確定する。
 
 ## wheel 入力の契約

@@ -4,6 +4,7 @@ class CatalogPage extends SitePage {
   constructor(page) {
     super(page);
     this.productSections = page.locator('[data-catalog-section="product"]');
+    this.videos = page.locator('.catalog-product-section__video');
     this.numberTabs = page.locator('.catalog-section-nav__number');
     this.numberTrack = page.locator('.catalog-section-nav__numbers');
     this.paginationTab = page.locator('#catalog-pagination-nav');

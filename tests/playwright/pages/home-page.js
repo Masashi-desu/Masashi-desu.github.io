@@ -240,6 +240,12 @@ class HomePage extends SitePage {
       };
     }, { tileSize, tileGap });
   }
+
+  async waitForCarouselPlayback() {
+    await this.page.waitForFunction(() =>
+      document.querySelector('.home-product-grid')?.emblaApi?.plugins().autoScroll?.isPlaying(),
+      null, { timeout: 6000 });
+  }
 }
 
 module.exports = { HomePage };

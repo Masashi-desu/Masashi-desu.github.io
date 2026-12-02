@@ -5,12 +5,15 @@
 ## 配置と責務
 
 - `pages/`: Home、Catalog、RetreatScreen、TypeFetch、Bartical、Surround のページクラス。`SitePage` は共通フッターを保持し、`ProductPage` は製品詳細の戻りリンクを扱います。
-- `components/`: 複数ページで使うUI。`FooterControls` は言語・テーマ選択、focus style、スマホのコピーライト位置を取得します。
-- `support/`: 画面に依存しない準備。`static-server.js` は `site/` を一時的なloopbackポートで配信し、`fixture-fetch.js` はfile URLの遷移テストで製品JSONとフッターを供給します。
-- 直下のテスト: 期待値、assert、ブラウザ・viewport・メディア設定、シナリオ、診断情報を保持します。Page Object はassertを持ちません。
+- `components/`: 複数ページで使うUI。`FooterControls` は言語・テーマ選択、focus style、スマホのコピーライト位置を取得します。`OverlayScrollbars` は文書と内部スクロール領域のつまみを操作します。
+- `support/`: 画面に依存しない準備。`static-server.js` は `site/` を一時的なloopbackポートで配信し、`fixture-fetch.js` はfile URLの遷移テストで製品JSONとフッターを供給します。`vite-server.js` はViteの開発・previewサーバーの起動、準備待ち、停止を担当します。
+- `home/`、`catalog/`、`products/`: ホーム、製品一覧、製品詳細のシナリオ。期待値、assert、端末条件を保持します。
+- `shared/`: 複数画面にまたがる遷移、フッター、スクロール操作の回帰テスト。
+- `native/`: macOSのメディア・GPUに依存するLiquidGL・動画検証。`../static/` はブラウザを起動せずに実行する配信ファイル・パッケージ内容の検査です。配布パッケージの独立ページと専用のPage Objectは `../fixtures/segmented-scroll/` に置きます。
+- 同じシナリオのChromium版とWebKit版は、それぞれ対応する実行グループから呼び出します。例えば `npm run test:home-product-carousel:chromium` はモバイルChromium、`npm run test:home-product-carousel:webkit` はWebKitで実行します。`npm run test:home-product-carousel` で両方を確認できます。
 
 ```js
-const { CatalogPage } = require('./pages/catalog-page');
+const { CatalogPage } = require('../pages/catalog-page');
 const catalog = new CatalogPage(page);
 await catalog.nextPage();
 const state = await catalog.readPaginationState();
@@ -20,6 +23,8 @@ assert(state.page === '2', 'Second page was not selected');
 操作と状態取得は必要になった時点で該当クラスへ追加します。Playwright APIをそのまま転送するだけの汎用クラスや、全ページを扱う巨大なクラスは作りません。同じページの複数テストで使う操作・ロケーターはクラスの既存メソッドまたは公開Locatorを再利用します。
 
 GPU・実時間動画frame・scroll controller・時計制御・イベント欠落の注入・描画サンプルなど、特定の不具合を再現する計測処理はテスト内に残します。テスト固有のDOM観測まで一律にPage Objectへ移す必要はありません。通常の操作と再利用する状態取得を優先してPOMへ集約します。
+
+Barticalの配信ファイルは `npm run test:bartical-assets`、ブラウザのメニュー操作は `npm run test:bartical-menu:chromium` または `npm run test:bartical-menu:webkit` で個別に確認できます。従来の `npm run test:bartical-page` と `npm run test:bartical-page:webkit` は、それぞれ配信ファイルと該当エンジンの操作をまとめて検証します。
 
 ## 重複を見直す基準
 

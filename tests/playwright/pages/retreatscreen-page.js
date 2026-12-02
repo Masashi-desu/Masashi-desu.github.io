@@ -18,12 +18,24 @@ class RetreatScreenPage extends ProductPage {
     this.editorSelected = page.locator('#retreat-icon-editor-selected');
     this.editorSave = page.locator('#retreat-icon-editor-save');
     this.editorPreview = page.locator('#retreat-icon-editor-preview');
+    this.previewCommandIcon = this.editorPreview.locator(':scope > .retreat-app-icon > i.ph-command');
+    this.previewImage = this.editorPreview.locator('img');
+    this.dialog = page.getByRole('dialog');
+    this.fileChooserButton = page.getByRole('button', { name: 'Choose File' });
   }
 
   icon(name) { return this.page.locator(`[data-launcher-item="${name}"] .retreat-app-icon`); }
+  customIcon(name) { return this.icon(name).locator('> img'); }
+  commandIcon(name) { return this.icon(name).locator('> i.ph-command'); }
+  accessibleLink(name) { return this.page.getByRole('link', { name }); }
+  accessibleButton(name) { return this.page.getByRole('button', { name }); }
   itemLink(name) { return this.page.locator(`[data-launcher-item="${name}"] .retreat-app-link`); }
   itemLabel(name) { return this.page.locator(`[data-launcher-item="${name}"] .retreat-app-label`); }
   pageTab(number) { return this.page.locator(`[data-page-target="${number}"]`); }
+  async waitForEditing(editing) {
+    const editingGrid = this.grid.and(this.page.locator('.is-editing'));
+    await editingGrid.waitFor({ state: editing ? 'visible' : 'hidden' });
+  }
   async toggleEditing() { await this.editToggle.click(); }
   async editIcon(name, options) { await this.icon(name).click(options); }
   async renameIcon(name) { await this.editorName.fill(name); }
